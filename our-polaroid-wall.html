@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you ❤</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#2b2147 radial-gradient(circle at 50% 0,#4a3474,#2b2147 70%);font-family:Caveat,"Comic Sans MS",cursive;color:#fff4e6;text-align:center;padding:28px 14px 48px;overflow-x:hidden}
+h1{font-size:clamp(2.2rem,7vw,3.6rem)}
+#count{font-size:1.5rem;color:#ffc2d1;margin:4px 0 30px}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 22px;max-width:980px;margin:auto}
+@media(max-width:760px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+.card{position:relative;background:#fffdf8;border:0;padding:10px 10px 12px;cursor:pointer;font:inherit;color:#3a2a45;transform:rotate(var(--r));box-shadow:0 12px 24px #0007;transition:transform .3s}
+.card:hover,.card:focus-visible{transform:rotate(0) scale(1.04);z-index:2}
+.card:focus-visible{outline:3px solid #ffd166}
+.card::before{content:"";position:absolute;top:-12px;left:50%;width:70px;height:24px;margin-left:-35px;background:#ffd6a5bb;transform:rotate(-4deg);z-index:1}
+.photo{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--bg) center/cover;font-size:3.6rem;overflow:hidden}
+.cap{display:block;font-size:1.35rem;margin-top:8px}
+.card.open .photo{background:#fff0f3;font-size:clamp(1.05rem,3.6vw,1.4rem);line-height:1.25;padding:10px;animation:flip .6s}
+@keyframes flip{from{transform:rotateY(90deg)}}
+#finale{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;background:#170f2bee;z-index:10;overflow:hidden}
+#finale.show{display:flex}
+#finale h2{font-size:clamp(3rem,13vw,6rem);line-height:1;color:#ffd166;animation:pop 1s cubic-bezier(.2,1.8,.4,1) both}
+#finale p{font-size:clamp(1.5rem,5vw,2.1rem);max-width:560px;margin:18px 0;animation:pop 1s .6s both}
+#finale button{font:inherit;font-size:1.5rem;padding:6px 26px;border:0;border-radius:30px;background:#ff8fab;color:#2b2147;cursor:pointer;z-index:2}
+.beat{font-size:4rem;animation:beat 1s infinite}
+@keyframes beat{15%{transform:scale(1.3)}30%{transform:scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.fall{position:absolute;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.card{min-width:0;width:100%}
+.photo{width:100%;container-type:inline-size;overflow-y:auto;overflow-wrap:anywhere}
+.card.open .photo{font-size:clamp(.95rem,11cqw,1.5rem);align-items:safe center}
+.cap{font-size:clamp(1.05rem,4.5vw,1.35rem)}
+#finale{overflow-y:auto;overflow-x:hidden;justify-content:safe center}
+@media(max-width:380px){body{padding:20px 10px 36px}.card{padding:6px 6px 8px}.photo{font-size:2.6rem}}
+@media(orientation:landscape) and (max-height:500px){.wall{grid-template-columns:repeat(4,minmax(0,1fr))}.beat{font-size:2rem}#finale h2{font-size:2.6rem}#finale p{font-size:1.3rem;margin:8px 0}}
+@media(prefers-reduced-motion:reduce){.card,.beat{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<h1>Eight little things, just for you</h1>
+<p id="count">Tap a photo to open it</p>
+<div class="wall" id="wall"></div>
+
+<div id="finale" role="dialog" aria-modal="true">
+  <div class="beat">💖</div>
+  <h2>Happy New Year Yanuuuu🩷✨</h2>
+  <p id="wish"></p>
+  <button id="close">See our wall again</button>
+</div>
+
+<script>
+/* ===== EDIT THIS PART ===== */
+// photo: put a file name like "1.jpg" (keep it in the same folder as this file)
+const memories = [
+ {caption:"Your smile",   emoji:"😊", photo:"Cozy Heartlit Portrait.png", message:"Aapkii smilee duniya ki sbsee sunderr cheez...isse kbhi khona mt😊"},
+ {caption:"Our talks",    emoji:"💬", photo:"IMG-20261207-WA0039.jpg", message:"Aapse baate krnaa is the best part of my day..yawrrr bss mnn krtaa h krtaa hi rhu"},
+ {caption:"Your laugh",   emoji:"😂", photo:"IMG-20261210-WA0010.jpg", message:"Your laugh is my favourite sound..and especially jbb yee meri wjh se hoti h"},
+ {caption:"Your heart",   emoji:"💗", photo:"IMG-20261210-WA0014.jpg", message:"Yawrr aapka dil kitna saaf h..kitne caring ho aap..hmeshaa aise hi rehnaa..merii cutuu🤗"},
+ {caption:"Little things",emoji:"🌷", photo:"IMG-20261210-WA0016.jpg", message:"yawrr aapki choti choti cheezein bhi muje bahut pyari h..aapki cute cute vdos..cute cute baate..aapkaa hehe🩷✨"},
+ {caption:"Us",           emoji:"👫", photo:"IMG-20261210-WA0018.jpg", message:"Yee saal bhi aapke saath itnaa achaa gyaa..aane wale saare saal bhi saath me bitayege mzze kregee..hehehehehe😋"},
+ {caption:"My safe place",emoji:"🏡", photo:"IMG-20261210-WA0021.jpg", message:"Yawrr jb bhi low feel krtaa hu na..aapse baat krkee bohtt achaa lgtaa..you're myy safe place🏡 and i will keep it forever💞"},
+ {caption:"Forever",      emoji:"💍", photo:"Screenshot_20261217_155432_Gallery.jpg", message:"I promise yawrr..hmeshaa aapke saath rhugaa jbb bhi aapko need ho..kyokii aapki problem is ours♾️🤞"}
+];
+const wish = "May this year bring you everything you dream of. And may I be right beside you for all of it..aap hmesha meri first priority rhogee..aapkee liye m kuch bhi kr sktaa yawrrr..you're my cutuuuu naa🤗🩷✨ ✨";
+/* ========================== */
+
+const wall = document.getElementById("wall"), count = document.getElementById("count"),
+      finale = document.getElementById("finale");
+const colors = ["#ffc2d1","#bde0fe","#ffe5a0","#cdb4db","#b7e4c7","#ffd6a5","#a9def9","#ffafcc"];
+let done = 0, timer;
+
+function type(el, text, after){
+  const chars = Array.from(text); let i = 0;
+  el.textContent = "";
+  (function next(){
+    el.textContent += chars[i++];
+    if(i < chars.length) setTimeout(next, 45); else if(after) after();
+  })();
+}
+
+memories.forEach((m, i) => {
+  const card = document.createElement("button");
+  card.className = "card";
+  card.style.setProperty("--r", (i % 2 ? 3 : -3) + (i % 3) - 1 + "deg");
+  card.innerHTML = '<span class="photo"></span><span class="cap"></span>';
+  const photo = card.firstChild;
+  card.lastChild.textContent = m.caption;
+  photo.style.setProperty("--bg", colors[i]);
+  photo.textContent = m.emoji;
+  if(m.photo){
+    const img = new Image();
+    img.onload = () => { if(!card.classList.contains("open")){ photo.style.backgroundImage = `url("${m.photo}")`; photo.textContent = ""; } };
+    img.src = m.photo;
+  }
+  card.onclick = () => {
+    if(card.classList.contains("open")) return;
+    card.classList.add("open");
+    photo.style.backgroundImage = "";
+    type(photo, m.message, () => {
+      done++;
+      count.textContent = done + " of " + memories.length + " opened";
+      if(done === memories.length) timer = setTimeout(celebrate, 2500);
+    });
+  };
+  wall.appendChild(card);
+});
+
+let rain;
+function celebrate(){
+  finale.classList.add("show");
+  type(document.getElementById("wish"), wish);
+  rain = setInterval(() => {
+    const s = document.createElement("span");
+    s.className = "fall";
+    s.textContent = ["❤️","✨","🎉","🎊","🌸","💕"][Math.random()*6|0];
+    s.style.left = Math.random()*100 + "%";
+    s.style.fontSize = 16 + Math.random()*24 + "px";
+    s.style.animationDuration = 3 + Math.random()*3 + "s";
+    s.onanimationend = () => s.remove();
+    finale.appendChild(s);
+  }, 160);
+}
+document.getElementById("close").onclick = () => { finale.classList.remove("show"); clearInterval(rain); };
+</script>
+</body>
+</html>
